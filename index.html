@@ -230,8 +230,7 @@
       transition: background .18s ease, box-shadow .18s ease;
     }
     .group:not([open]) > summary {
-      background: color-mix(in srgb, var(--rarity-bg, var(--card)) 64%, var(--card));
-      box-shadow: 0 0 18px color-mix(in srgb, var(--rarity-ink, var(--line)) 30%, transparent);
+      background: transparent;
     }
     .group > summary h3 { flex: 1; margin-bottom: 0; }
     .group > summary::after,
@@ -247,6 +246,37 @@
     }
     .group[open] > summary::after,
     .variant-group[open] > summary::after { transform: rotate(45deg); }
+    .group:not([open]) > summary {
+      --glow-color: var(--rarity-ink, var(--line));
+    }
+    .variant-group:not([open]) > summary {
+      --glow-color: var(--category-color, var(--line));
+    }
+    .group:not([open]) > summary,
+    .variant-group:not([open]) > summary {
+      position: relative;
+      isolation: isolate;
+    }
+    .group:not([open]) > summary::before,
+    .variant-group:not([open]) > summary::before {
+      position: absolute;
+      inset: 24% 4px;
+      z-index: -1;
+      border-radius: 50%;
+      background: linear-gradient(90deg,
+        transparent,
+        color-mix(in srgb, var(--glow-color) 18%, transparent) 12%,
+        color-mix(in srgb, var(--glow-color) 58%, transparent) 50%,
+        color-mix(in srgb, var(--glow-color) 18%, transparent) 88%,
+        transparent);
+      content: "";
+      filter: blur(17px);
+      opacity: .9;
+      pointer-events: none;
+    }
+    .variant-group.kyber-category:not([open]) > summary::before {
+      background: linear-gradient(90deg, transparent, #42c98a 18%, #4b9df5 40%, #9d68ed 62%, #f2cb50 82%, transparent);
+    }
     .group h3 {
       display: flex;
       align-items: center;
@@ -262,15 +292,15 @@
     .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     .variant-group {
       margin: 8px 0;
-      overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 12px;
       background: var(--card);
       transition: border-color .18s ease, box-shadow .18s ease;
     }
     .variant-group:not([open]) {
-      border-color: color-mix(in srgb, var(--category-color, var(--line)) 55%, var(--line));
-      box-shadow: 0 0 16px color-mix(in srgb, var(--category-color, var(--line)) 34%, transparent);
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
     }
     .variant-group > summary {
       display: flex;
@@ -292,6 +322,11 @@
     .variant-droid:not(.owned) { opacity: .84; }
     .variant-droid .status { font-weight: 750; }
     body[data-theme="dark"] .variant-group { border-color: var(--line); background: var(--card); }
+    body[data-theme="dark"] .variant-group:not([open]) {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
     body[data-theme="dark"] .variant-group > summary { color: var(--category-color, var(--ink)); }
     body[data-theme="dark"] .variant-content .variant-droid {
       background:
@@ -925,7 +960,7 @@
         if (selectedVariant === "all" || selectedVariant === "Kyber" || selectedVariant.startsWith("Kyber::")) {
           const expansionKey = `${rarity.name}::Kyber`;
           const kyber = document.createElement("details");
-          kyber.className = "variant-group";
+          kyber.className = "variant-group kyber-category";
           kyber.style.setProperty("--category-color", VARIANT_TINTS.Kyber[2]);
           kyber.open = expandedVariantGroups.has(expansionKey) ||
             selectedVariant === "Kyber" || selectedVariant.startsWith("Kyber::");

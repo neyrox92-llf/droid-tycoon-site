@@ -886,7 +886,7 @@
           continue;
         }
 
-        for (const variant of VARIANTS.filter(name => name !== "Kyber")) {
+        for (const variant of VARIANTS.filter(name => name !== "Kyber" && name !== "Fléau")) {
           if (selectedVariant !== "all" && selectedVariant !== variant) continue;
           const index = VARIANTS.indexOf(variant);
           appendVariantGroup(section, rarity, items, variant, variant, {
@@ -943,6 +943,16 @@
             });
           }
           section.append(kyber);
+        }
+        if (selectedVariant === "all" || selectedVariant === "Fléau") {
+          const index = VARIANTS.indexOf("Fléau");
+          appendVariantGroup(section, rarity, items, "Fléau", "Fléau", {
+            open: selectedVariant === "Fléau",
+            isOwned: droid => !!saved[key(droid, index)],
+            toggle: (droid, isOwned) => setVariantOwned(droid, index, !isOwned),
+            frameColors: VARIANT_FRAMES["Fléau"],
+            effectClass: VARIANT_CLASSES["Fléau"]
+          });
         }
         root.append(section);
       }

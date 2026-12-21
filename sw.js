@@ -1,4 +1,4 @@
-const CACHE_NAME = "droid-tycoon-v3";
+const CACHE_NAME = "droid-tycoon-v4";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=2"];
 
 self.addEventListener("install", event => {

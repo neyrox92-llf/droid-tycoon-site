@@ -183,7 +183,6 @@
     .rarity-card-track { height: 5px; overflow: hidden; margin-top: 8px; border-radius: 10px; background: #ffffffa6; }
     .rarity-card-bar { width: 0; height: 100%; border-radius: inherit; background: var(--rarity-ink); transition: width .25s ease; }
     .theme-toggle:focus-visible, .sound-toggle:focus-visible { outline: 3px solid #72a8ce; outline-offset: 2px; }
-    .group { scroll-margin-top: 16px; }
 
     .sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 27px 2px 11px; }
     .sectionhead h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
@@ -215,7 +214,31 @@
     }
     .filter select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px #477fa61a; }
 
-    .group { margin: 22px 0; }
+    .group { margin: 22px 0; scroll-margin-top: 16px; }
+    .group > summary,
+    .variant-group > summary { list-style: none; }
+    .group > summary::-webkit-details-marker,
+    .variant-group > summary::-webkit-details-marker { display: none; }
+    .group > summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .group > summary h3 { flex: 1; margin-bottom: 0; }
+    .group > summary::after,
+    .variant-group > summary::after {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      content: "";
+      transform: rotate(-45deg);
+      transition: transform .18s ease;
+    }
+    .group[open] > summary::after,
+    .variant-group[open] > summary::after { transform: rotate(45deg); }
     .group h3 {
       display: flex;
       align-items: center;
@@ -569,6 +592,7 @@
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
     let audioContext = null;
     const expandedVariantGroups = new Set();
+    const expandedRarityGroups = new Set();
 
     let saved = {};
     let listScrollY = 0;
@@ -679,6 +703,10 @@
       const targetName = groupName === "Iconique" ? "Iconiques" : groupName;
       const target = Array.from(document.querySelectorAll("#list .group"))
         .find(section => section.querySelector("h3")?.textContent === targetName);
+      if (target) {
+        target.open = true;
+        expandedRarityGroups.add(targetName);
+      }
       target?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
 
@@ -832,12 +860,20 @@
         const items = rarity.items.filter(droid => droid.name.toLowerCase().includes(query));
         if (!items.length) continue;
         shown += items.length;
-        const section = document.createElement("section");
+        const section = document.createElement("details");
         section.className = "group";
         section.id = `rarity-${rarity.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        section.open = expandedRarityGroups.has(rarity.name) ||
+          selectedRarity === rarity.name || selectedVariant !== "all";
+        section.addEventListener("toggle", () => {
+          if (section.open) expandedRarityGroups.add(rarity.name);
+          else expandedRarityGroups.delete(rarity.name);
+        });
+        const raritySummary = document.createElement("summary");
         const heading = document.createElement("h3");
         heading.textContent = rarity.name;
-        section.append(heading);
+        raritySummary.append(heading);
+        section.append(raritySummary);
 
         if (rarity.name === "Iconiques") {
           appendVariantGroup(section, rarity, items, "Iconiques", "Iconiques", {

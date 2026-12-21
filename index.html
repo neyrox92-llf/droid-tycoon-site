@@ -58,7 +58,8 @@
     }
     .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .head-copy { min-width: 0; }
-    .theme-toggle {
+    .head-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+    .theme-toggle, .sound-toggle {
       flex: 0 0 auto;
       padding: 9px 12px;
       border: 1px solid #ffffff50;
@@ -69,7 +70,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .theme-toggle:hover { background: #ffffff22; }
+    .theme-toggle:hover, .sound-toggle:hover { background: #ffffff22; }
 
     header::after {
       position: absolute;
@@ -181,7 +182,7 @@
     .rarity-card-count { margin-top: 3px; color: var(--ink); font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
     .rarity-card-track { height: 5px; overflow: hidden; margin-top: 8px; border-radius: 10px; background: #ffffffa6; }
     .rarity-card-bar { width: 0; height: 100%; border-radius: inherit; background: var(--rarity-ink); transition: width .25s ease; }
-    .theme-toggle:focus-visible { outline: 3px solid #72a8ce; outline-offset: 2px; }
+    .theme-toggle:focus-visible, .sound-toggle:focus-visible { outline: 3px solid #72a8ce; outline-offset: 2px; }
     .group { scroll-margin-top: 16px; }
 
     .sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 27px 2px 11px; }
@@ -363,6 +364,7 @@
     }
     @media (max-width: 430px) {
       header { padding: 27px 18px 40px; }
+      .head { align-items: flex-start; flex-direction: column; gap: 14px; }
       main { padding-right: 13px; padding-left: 13px; }
       .list, .checks { grid-template-columns: 1fr; }
       .filters { grid-template-columns: 1fr; }
@@ -389,7 +391,10 @@
         <h1>Star Wars Droid Tycoon</h1>
         <div class="sub">Suivez votre collection, droïde par droïde.</div>
       </div>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Mode sombre</button>
+      <div class="head-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Mode sombre</button>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 Sons activés</button>
+      </div>
     </div>
   </header>
   <main>
@@ -499,6 +504,9 @@
     };
     const KEY = "droid-tycoon-clean-v1";
     const THEME_KEY = `${KEY}-theme`;
+    const SOUND_KEY = `${KEY}-sounds`;
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
+    let audioContext = null;
 
     let saved = {};
     try {
@@ -525,6 +533,45 @@
       toggle.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
       toggle.setAttribute("aria-pressed", String(isDark));
       document.querySelector('meta[name="theme-color"]').content = isDark ? "#101721" : "#101923";
+    }
+
+    function setSoundEnabled(enabled) {
+      soundEnabled = enabled;
+      localStorage.setItem(SOUND_KEY, String(enabled));
+      const toggle = document.getElementById("soundToggle");
+      toggle.textContent = enabled ? "🔊 Sons activés" : "🔇 Sons coupés";
+      toggle.setAttribute("aria-pressed", String(enabled));
+    }
+
+    function playSound(completed = false) {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") void audioContext.resume();
+
+      const now = audioContext.currentTime;
+      const notes = completed ? [523.25, 659.25, 783.99, 1046.5] : [740];
+      notes.forEach((frequency, index) => {
+        const start = now + index * (completed ? 0.12 : 0);
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(completed ? 0.12 : 0.07, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + (completed ? 0.19 : 0.11));
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + (completed ? 0.2 : 0.12));
+      });
+    }
+
+    function isDroidComplete(droid) {
+      return droid.iconic
+        ? !!saved[key(droid)]
+        : VARIANTS.every((_, index) => !!saved[key(droid, index)]);
     }
 
     function jumpToGroup(groupName) {
@@ -702,7 +749,10 @@
         input.type = "checkbox";
         input.checked = !!saved[key(droid, droid.iconic ? undefined : index)];
         input.onchange = () => {
+          const wasComplete = isDroidComplete(droid);
           saved[key(droid, droid.iconic ? undefined : index)] = input.checked;
+          const isComplete = isDroidComplete(droid);
+          if (input.checked) playSound(isComplete && !wasComplete);
           localStorage.setItem(KEY, JSON.stringify(saved));
           refresh();
         };
@@ -734,6 +784,8 @@
       setTheme(nextTheme);
     };
     setTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+    document.getElementById("soundToggle").onclick = () => setSoundEnabled(!soundEnabled);
+    setSoundEnabled(soundEnabled);
 
     refresh();
     render();

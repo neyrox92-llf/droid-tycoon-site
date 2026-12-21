@@ -177,6 +177,29 @@
       cursor: pointer;
       transition: transform .15s, box-shadow .15s;
     }
+    .variant-card {
+      border-color: color-mix(in srgb, var(--variant-accent) 46%, white);
+      background: var(--variant-summary-bg);
+    }
+    .variant-card h3,
+    .variant-card-percent { color: var(--rarity-ink); }
+    .variant-card[data-variant="Multicolore"] {
+      background: linear-gradient(110deg, #ffc0cf, #ffe58a, #c8ef9b, #b2e3ff, #d9bdff);
+    }
+    .variant-card[data-variant="Kyber"] {
+      background: linear-gradient(110deg, #b8efce, #b9dcff, #ddc5ff, #fff0a8);
+    }
+    body[data-theme="dark"] .variant-card {
+      --rarity-ink: color-mix(in srgb, var(--variant-accent) 56%, white);
+      border-color: color-mix(in srgb, var(--variant-accent) 65%, var(--line));
+      background: color-mix(in srgb, var(--variant-accent) 30%, var(--card));
+    }
+    body[data-theme="dark"] .variant-card[data-variant="Multicolore"] {
+      background: linear-gradient(110deg, #593443, #594c27, #3c5833, #294a5b, #483960);
+    }
+    body[data-theme="dark"] .variant-card[data-variant="Kyber"] {
+      background: linear-gradient(110deg, #254a36, #263d5a, #44345d, #594a24);
+    }
     .rarity-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px #17212b16; }
     .rarity-card:focus-visible { outline: 3px solid var(--rarity-ink); outline-offset: 2px; }
     .rarity-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -654,6 +677,17 @@
       "Kyber": ["#f5f9ff", "#e8f3ff", "#4b82b7"],
       "Fléau": ["#faf5ff", "#eee2f7", "#54266e"]
     };
+    const VARIANT_SUMMARY_STYLES = {
+      "Par défaut": { accent: "#64748b", background: "#dce4ec", ink: "#334155" },
+      "Or": { accent: "#bd8616", background: "#f5d879", ink: "#624300" },
+      "Diamant": { accent: "#1687aa", background: "#a9e8f5", ink: "#07576e" },
+      "Multicolore": { accent: "#a94c8a", background: "#f2c4dc", ink: "#692652" },
+      "Beskar": { accent: "#697783", background: "#cbd4dc", ink: "#35414b" },
+      "Galactique": { accent: "#7447a8", background: "#d8baf2", ink: "#4b2474" },
+      "Stellar": { accent: "#b1831a", background: "#f2d879", ink: "#664700" },
+      "Kyber": { accent: "#4b82b7", background: "#c3dbf5", ink: "#294f76" },
+      "Fléau": { accent: "#54266e", background: "#d4b0e5", ink: "#451b5d" }
+    };
     const VARIANT_CLASSES = {
       "Galactique": "variant-galactique",
       "Stellar": "variant-stellaire",
@@ -863,8 +897,11 @@
         const card = document.createElement("button");
         card.type = "button";
         card.className = "rarity-card variant-card";
-        card.style.setProperty("--rarity-bg", VARIANT_TINTS[variant][0]);
-        card.style.setProperty("--rarity-ink", VARIANT_TINTS[variant][2]);
+        card.setAttribute("data-variant", variant);
+        const style = VARIANT_SUMMARY_STYLES[variant];
+        card.style.setProperty("--variant-accent", style.accent);
+        card.style.setProperty("--variant-summary-bg", style.background);
+        card.style.setProperty("--rarity-ink", style.ink);
         card.setAttribute("aria-label", `Afficher la progression de la variante ${variant}`);
         card.onclick = () => jumpToVariant(variant);
         const top = document.createElement("div");

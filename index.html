@@ -229,6 +229,34 @@
     }
     .group h3::after { height: 1px; flex: 1; background: #dce4eb; content: ""; }
     .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .variant-group { margin: 8px 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .variant-group > summary {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .variant-group > summary::marker { color: var(--blue); }
+    .variant-progress { color: var(--muted); font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .variant-content { padding: 0 9px 9px; }
+    .variant-content .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .variant-droid.owned { filter: saturate(1.05); }
+    .variant-droid:not(.owned) { opacity: .84; }
+    .variant-droid .status { font-weight: 750; }
+    body[data-theme="dark"] .variant-group { border-color: var(--line); background: var(--card); }
+    body[data-theme="dark"] .variant-group > summary { color: var(--ink); }
+    body[data-theme="dark"] .variant-content .variant-droid {
+      background:
+        linear-gradient(var(--rarity-bg-dark, #253246), var(--rarity-bg-dark, #253246)) padding-box,
+        var(--variant-frame, #334154) border-box;
+    }
+    body[data-theme="dark"] .variant-content .variant-droid.owned { opacity: 1; }
     .rarity-typique { --rarity-bg: #c9f2d4; --rarity-ink: #165a31; }
     .rarity-rare { --rarity-bg: #c8dcff; --rarity-ink: #204f91; }
     .rarity-epique { --rarity-bg: #dec7ff; --rarity-ink: #542585; }
@@ -459,7 +487,7 @@
           </select>
         </label>
         <label class="filter" for="variantFilter">
-          Variante possédée
+          Variante
           <select id="variantFilter">
             <option value="all">Toutes les variantes</option>
           </select>
@@ -540,6 +568,7 @@
     const SOUND_KEY = `${KEY}-sounds`;
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== "false";
     let audioContext = null;
+    const expandedVariantGroups = new Set();
 
     let saved = {};
     let listScrollY = 0;
@@ -701,6 +730,88 @@
       }
     }
 
+    function setVariantOwned(droid, index, owned, kyberColor = null) {
+      const wasComplete = isDroidComplete(droid);
+      if (kyberColor) {
+        saved[kyberKey(droid, kyberColor)] = owned;
+        if (owned) delete saved[key(droid, VARIANTS.indexOf("Kyber"))];
+      } else {
+        saved[key(droid, droid.iconic ? undefined : index)] = owned;
+      }
+      const isComplete = isDroidComplete(droid);
+      if (owned) playSound(isComplete && !wasComplete);
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      refresh();
+      render();
+    }
+
+    function renderDroidCard(droid, title, isOwned, onToggle, frameColors, effectClass) {
+      const isComplete = isDroidComplete(droid);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `droid variant-droid ${RARITY_CLASSES[droid.group] || ""}${isOwned ? " owned done" : ""}`;
+      if (frameColors?.length) {
+        button.style.setProperty("--variant-frame", `linear-gradient(120deg, ${frameColors.join(", ")})`);
+      }
+      if (effectClass) button.classList.add(effectClass);
+      button.setAttribute("aria-pressed", String(isOwned));
+      button.setAttribute("aria-label", `${droid.name}, ${title}, ${isOwned ? "possédé" : "à obtenir"}`);
+      const name = document.createElement("span");
+      name.textContent = droid.name;
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = isOwned ? "Possédé" : "À obtenir";
+      button.append(name, status);
+      if (isComplete) {
+        const mark = document.createElement("span");
+        mark.className = "complete-mark";
+        mark.textContent = "✓";
+        mark.setAttribute("aria-label", "Toutes les variantes obtenues");
+        button.append(mark);
+      }
+      button.onclick = onToggle;
+      return button;
+    }
+
+    function appendVariantGroup(section, rarity, items, title, id, options) {
+      const expansionKey = `${rarity.name}::${id}`;
+      const details = document.createElement("details");
+      details.className = "variant-group";
+      details.open = expandedVariantGroups.has(expansionKey) || options.open === true;
+      details.addEventListener("toggle", () => {
+        if (details.open) expandedVariantGroups.add(expansionKey);
+        else expandedVariantGroups.delete(expansionKey);
+      });
+
+      const summary = document.createElement("summary");
+      const label = document.createElement("span");
+      label.textContent = title;
+      const ownedCount = items.reduce((total, droid) => total + Number(options.isOwned(droid)), 0);
+      const progress = document.createElement("span");
+      progress.className = "variant-progress";
+      progress.textContent = `${ownedCount}/${items.length}`;
+      summary.append(label, progress);
+
+      const content = document.createElement("div");
+      content.className = "variant-content";
+      const list = document.createElement("div");
+      list.className = "list";
+      for (const droid of items) {
+        const isOwned = options.isOwned(droid);
+        list.append(renderDroidCard(
+          droid,
+          title,
+          isOwned,
+          () => options.toggle(droid, isOwned),
+          options.frameColors,
+          options.effectClass
+        ));
+      }
+      content.append(list);
+      details.append(summary, content);
+      section.append(details);
+    }
+
     function render() {
       const query = document.getElementById("search").value.toLowerCase().trim();
       const selectedRarity = document.getElementById("rarityFilter").value;
@@ -714,63 +825,88 @@
         { name: "Iconiques", items: all.filter(droid => droid.iconic) }
       ];
 
-      for (const group of sets) {
-        if (selectedRarity !== "all" && group.name !== selectedRarity) continue;
-        const items = group.items.filter(droid => {
-          if (!droid.name.toLowerCase().includes(query)) return false;
-          if (selectedVariant === "all") return true;
-          return !droid.iconic && variantObtained(droid, selectedVariant);
-        });
+      for (const rarity of sets) {
+        if (selectedRarity !== "all" && rarity.name !== selectedRarity) continue;
+        if (rarity.name === "Iconiques" && selectedVariant !== "all" && selectedVariant !== "Iconique") continue;
+        if (rarity.name !== "Iconiques" && selectedVariant === "Iconique") continue;
+        const items = rarity.items.filter(droid => droid.name.toLowerCase().includes(query));
         if (!items.length) continue;
         shown += items.length;
         const section = document.createElement("section");
         section.className = "group";
-        section.id = `rarity-${group.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        section.id = `rarity-${rarity.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         const heading = document.createElement("h3");
-        heading.textContent = group.name;
-        const list = document.createElement("div");
-        list.className = "list";
-        section.append(heading, list);
+        heading.textContent = rarity.name;
+        section.append(heading);
 
-        for (const droid of items) {
-          const isDone = droid.iconic
-            ? !!saved[key(droid)]
-            : droidCollectedCount(droid) === droidVariantTotal(droid);
-          const obtainedCount = droidCollectedCount(droid);
-          const variantTotal = droidVariantTotal(droid);
-          const button = document.createElement("button");
-          button.className = `droid ${RARITY_CLASSES[droid.group] || ""}${isDone ? " done" : ""}`;
-          if (isDone) button.style.setProperty("--variant-frame", "var(--rarity-ink, #cbd5e1)");
-          if (!droid.iconic) {
-            const ownedVariants = VARIANTS.filter((variant, index) => variantObtained(droid, variant, index));
-            if (ownedVariants.length && !isDone) {
-              const colors = ownedVariants.flatMap(variant => VARIANT_FRAMES[variant]);
-              button.style.setProperty("--variant-frame", `linear-gradient(120deg, ${colors.join(", ")})`);
-            }
-            button.classList.add(...ownedVariants.map(variant => VARIANT_CLASSES[variant]).filter(Boolean));
+        if (rarity.name === "Iconiques") {
+          appendVariantGroup(section, rarity, items, "Iconiques", "Iconiques", {
+            open: selectedVariant === "Iconique",
+            isOwned: droid => !!saved[key(droid)],
+            toggle: (droid, isOwned) => setVariantOwned(droid, undefined, !isOwned),
+            frameColors: VARIANT_FRAMES.Or
+          });
+          root.append(section);
+          continue;
+        }
+
+        for (const variant of VARIANTS.filter(name => name !== "Kyber")) {
+          if (selectedVariant !== "all" && selectedVariant !== variant) continue;
+          const index = VARIANTS.indexOf(variant);
+          appendVariantGroup(section, rarity, items, variant, variant, {
+            open: selectedVariant === variant,
+            isOwned: droid => !!saved[key(droid, index)],
+            toggle: (droid, isOwned) => setVariantOwned(droid, index, !isOwned),
+            frameColors: VARIANT_FRAMES[variant],
+            effectClass: VARIANT_CLASSES[variant]
+          });
+        }
+
+        if (selectedVariant === "all" || selectedVariant === "Kyber" || selectedVariant.startsWith("Kyber::")) {
+          const expansionKey = `${rarity.name}::Kyber`;
+          const kyber = document.createElement("details");
+          kyber.className = "variant-group";
+          kyber.open = expandedVariantGroups.has(expansionKey) ||
+            selectedVariant === "Kyber" || selectedVariant.startsWith("Kyber::");
+          kyber.addEventListener("toggle", () => {
+            if (kyber.open) expandedVariantGroups.add(expansionKey);
+            else expandedVariantGroups.delete(expansionKey);
+          });
+          const kyberSummary = document.createElement("summary");
+          const kyberTitle = document.createElement("span");
+          kyberTitle.textContent = "Kyber";
+          const kyberProgress = document.createElement("span");
+          kyberProgress.className = "variant-progress";
+          const collectedKyberColors = items.reduce((total, droid) => {
+            const legacyKyber = !!saved[key(droid, VARIANTS.indexOf("Kyber"))] && kyberCount(droid) === 0;
+            return total + Math.max(kyberCount(droid), Number(legacyKyber));
+          }, 0);
+          kyberProgress.textContent = `${collectedKyberColors}/${items.length * KYBER_COLORS.length}`;
+          kyberSummary.append(kyberTitle, kyberProgress);
+          kyber.append(kyberSummary);
+
+          for (const color of KYBER_COLORS) {
+            const colorId = `Kyber::${color}`;
+            if (selectedVariant.startsWith("Kyber::") && selectedVariant !== colorId) continue;
+            appendVariantGroup(kyber, rarity, items, color, colorId, {
+              open: selectedVariant === colorId,
+              isOwned: droid => !!saved[kyberKey(droid, color)],
+              toggle: (droid, isOwned) => setVariantOwned(droid, VARIANTS.indexOf("Kyber"), !isOwned, color),
+              frameColors: KYBER_COLOR_STYLES[color].frame
+            });
           }
-          const name = document.createElement("span");
-          name.textContent = droid.name;
-          const status = document.createElement("span");
-          status.className = "status";
-          status.textContent = `${obtainedCount}/${variantTotal}`;
-          status.title = droid.iconic
-            ? `${obtainedCount} sur ${variantTotal} obtenu`
-            : `${obtainedCount} sur ${variantTotal} variantes obtenues`;
-          button.setAttribute(
-            "aria-label",
-            `${droid.name}, ${obtainedCount} sur ${variantTotal}${droid.iconic ? " obtenu" : " variantes obtenues"}`
+
+          const legacyDroids = items.filter(droid =>
+            !!saved[key(droid, VARIANTS.indexOf("Kyber"))] && kyberCount(droid) === 0
           );
-          button.append(name, status);
-          if (isDone) {
-            const mark = document.createElement("span");
-            mark.className = "complete-mark";
-            mark.textContent = "✓";
-            mark.setAttribute("aria-label", "Toutes les variantes obtenues");
-            button.append(mark);
+          if (legacyDroids.length && (selectedVariant === "all" || selectedVariant === "Kyber")) {
+            appendVariantGroup(kyber, rarity, legacyDroids, "Couleur à préciser", "Kyber::À préciser", {
+              isOwned: () => true,
+              toggle: droid => open(droid),
+              frameColors: VARIANT_FRAMES.Kyber
+            });
           }
-          button.onclick = () => open(droid);
-          list.append(button);
+          section.append(kyber);
         }
         root.append(section);
       }
@@ -778,9 +914,7 @@
       if (shown === 0) {
         const empty = document.createElement("p");
         empty.className = "note";
-        empty.textContent = selectedVariant === "all"
-          ? "Aucun droïde ne correspond à ces filtres."
-          : `Aucun droïde ne possède la variante « ${selectedVariant} » dans cette sélection.`;
+        empty.textContent = "Aucun droïde ne correspond à ces filtres.";
         root.append(empty);
       }
     }
@@ -884,10 +1018,16 @@
     document.getElementById("search").oninput = render;
     document.getElementById("rarityFilter").onchange = render;
     document.getElementById("variantFilter").onchange = render;
-    for (const variant of [...VARIANTS.filter(name => name !== "Stellar"), "Stellar"]) {
+    for (const variant of ["Iconique", ...VARIANTS]) {
       const option = document.createElement("option");
       option.value = variant;
       option.textContent = variant;
+      document.getElementById("variantFilter").append(option);
+    }
+    for (const color of KYBER_COLORS) {
+      const option = document.createElement("option");
+      option.value = `Kyber::${color}`;
+      option.textContent = `Kyber · ${color}`;
       document.getElementById("variantFilter").append(option);
     }
 

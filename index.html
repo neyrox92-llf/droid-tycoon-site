@@ -303,10 +303,10 @@
       box-shadow: none;
     }
     .variant-group > summary {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6ch 8px;
       min-height: 48px;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
       padding: 10px 13px;
       color: var(--category-color, var(--ink));
@@ -316,13 +316,18 @@
     }
     .variant-group > summary::marker { color: var(--blue); }
     .variant-progress {
-      flex: 0 0 5.5ch;
+      width: 6ch;
       color: var(--muted);
       font-size: 11px;
       font-weight: 650;
       font-variant-numeric: tabular-nums;
       text-align: right;
       white-space: nowrap;
+    }
+    .kyber-count {
+      min-width: 5ch;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
     }
     .variant-content { padding: 0 9px 9px; }
     .variant-content .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

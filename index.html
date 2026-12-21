@@ -159,9 +159,12 @@
     .track { height: 9px; overflow: hidden; margin: 13px 0 7px; border-radius: 20px; background: #e8eef2; }
     .bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #23845c, #56b481); transition: width .25s ease; }
     .summaryfoot { color: var(--muted); font-size: 12px; }
-    .rarity-summary { margin-top: 21px; }
-    .rarity-summary h2 { margin: 0 2px 10px; font-size: 16px; letter-spacing: -.02em; }
-    .rarity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .rarity-summary,
+    .variant-summary { margin-top: 21px; }
+    .rarity-summary h2,
+    .variant-summary h2 { margin: 0 2px 10px; font-size: 16px; letter-spacing: -.02em; }
+    .rarity-grid,
+    .variant-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     .rarity-card {
       width: 100%;
       padding: 12px;
@@ -503,7 +506,7 @@
     @media (min-width: 650px) {
       .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .rarity-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rarity-grid, .variant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 430px) {
       header { padding: 27px 18px 40px; }
@@ -511,7 +514,7 @@
       main { padding-right: 13px; padding-left: 13px; }
       .list, .checks { grid-template-columns: 1fr; }
       .filters { grid-template-columns: 1fr; }
-      .rarity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rarity-grid, .variant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .number { font-size: 29px; }
       .summary { padding: 18px; }
       .detailcard { padding: 17px; }
@@ -556,6 +559,10 @@
       <section class="rarity-summary" aria-labelledby="raritySummaryTitle">
         <h2 id="raritySummaryTitle">Progression par rareté</h2>
         <div class="rarity-grid" id="raritySummary"></div>
+      </section>
+      <section class="variant-summary" aria-labelledby="variantSummaryTitle">
+        <h2 id="variantSummaryTitle">Progression par variante</h2>
+        <div class="variant-grid" id="variantSummary"></div>
       </section>
       <div class="sectionhead">
         <h2>Ma collection</h2>
@@ -794,6 +801,7 @@
       document.getElementById("pct").textContent = (total / TOTAL_COLLECTION * 100).toFixed(1).replace(".", ",");
       document.getElementById("bar").style.width = `${total / TOTAL_COLLECTION * 100}%`;
       renderRaritySummary();
+      renderVariantSummary();
     }
 
     function renderRaritySummary() {
@@ -834,6 +842,59 @@
         card.append(top, countLabel, track);
         root.append(card);
       }
+    }
+
+    function renderVariantSummary() {
+      const root = document.getElementById("variantSummary");
+      root.innerHTML = "";
+      const droids = all.filter(droid => !droid.iconic);
+
+      for (const variant of VARIANTS) {
+        const index = VARIANTS.indexOf(variant);
+        const isKyber = variant === "Kyber";
+        const total = droids.length * (isKyber ? KYBER_COLORS.length : 1);
+        const collected = droids.reduce((sum, droid) => {
+          if (!isKyber) return sum + Number(!!saved[key(droid, index)]);
+          const colorsCollected = kyberCount(droid);
+          const legacyKyber = !!saved[key(droid, index)] && colorsCollected === 0;
+          return sum + Math.max(colorsCollected, Number(legacyKyber));
+        }, 0);
+        const percentage = total ? collected / total * 100 : 0;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "rarity-card variant-card";
+        card.style.setProperty("--rarity-bg", VARIANT_TINTS[variant][0]);
+        card.style.setProperty("--rarity-ink", VARIANT_TINTS[variant][2]);
+        card.setAttribute("aria-label", `Afficher la progression de la variante ${variant}`);
+        card.onclick = () => jumpToVariant(variant);
+        const top = document.createElement("div");
+        top.className = "rarity-card-top";
+        const heading = document.createElement("h3");
+        heading.textContent = variant;
+        const percent = document.createElement("span");
+        percent.className = "rarity-card-percent";
+        percent.textContent = `${percentage.toFixed(1).replace(".", ",")} %`;
+        const countLabel = document.createElement("div");
+        countLabel.className = "rarity-card-count";
+        countLabel.textContent = `${collected} / ${total}`;
+        const track = document.createElement("div");
+        track.className = "rarity-card-track";
+        const bar = document.createElement("div");
+        bar.className = "rarity-card-bar";
+        bar.style.width = `${percentage}%`;
+        track.append(bar);
+        top.append(heading, percent);
+        card.append(top, countLabel, track);
+        root.append(card);
+      }
+    }
+
+    function jumpToVariant(variant) {
+      document.getElementById("search").value = "";
+      document.getElementById("rarityFilter").value = "all";
+      document.getElementById("variantFilter").value = variant;
+      render();
+      document.getElementById("list").scrollIntoView({ block: "start", behavior: "smooth" });
     }
 
     function setVariantOwned(droid, index, owned, kyberColor = null) {

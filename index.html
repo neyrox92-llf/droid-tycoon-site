@@ -542,6 +542,7 @@
     let audioContext = null;
 
     let saved = {};
+    let listScrollY = 0;
     try {
       saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     } catch (error) {
@@ -785,6 +786,7 @@
     }
 
     function open(droid) {
+      listScrollY = window.scrollY;
       document.getElementById("home").style.display = "none";
       document.getElementById("detail").style.display = "block";
       document.getElementById("category").textContent = droid.group;
@@ -877,6 +879,7 @@
       document.getElementById("detail").style.display = "none";
       document.getElementById("home").style.display = "block";
       render();
+      requestAnimationFrame(() => window.scrollTo(0, listScrollY));
     };
     document.getElementById("search").oninput = render;
     document.getElementById("rarityFilter").onchange = render;

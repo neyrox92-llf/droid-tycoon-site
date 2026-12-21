@@ -351,6 +351,31 @@
     .check.variant-fleau { animation: fleauGlint 4s ease-in-out infinite; }
     .check input { width: 19px; height: 19px; margin: 0; accent-color: var(--variant-input-color, var(--green)); }
     .check span { font-size: 13px; font-weight: 650; }
+    .kyber-group {
+      grid-column: 1 / -1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .kyber-group > summary {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .kyber-group > summary::marker { color: #4b82b7; }
+    .kyber-count { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .kyber-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 9px 9px; }
+    .kyber-legacy-note { grid-column: 1 / -1; margin: 0; padding: 0 4px 4px; color: var(--muted); font-size: 12px; }
+    body[data-theme="dark"] .kyber-group { background: var(--card); border-color: var(--line); }
+    body[data-theme="dark"] .kyber-group > summary { color: var(--ink); }
 
     .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
     .action { padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #34495c; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
@@ -402,8 +427,8 @@
       <div class="summary">
         <div class="sumtop">
           <div>
-            <div class="smallcap">Droïdes collectionnés</div>
-            <div class="number"><span id="count">0</span> <span class="total">/ 923</span></div>
+            <div class="smallcap">Éléments collectionnés</div>
+            <div class="number"><span id="count">0</span> <span class="total">/ 1327</span></div>
           </div>
           <div class="percent"><span id="pct">0,0</span> %</div>
         </div>
@@ -465,6 +490,14 @@
       iconics: ["B2 MO", "DJ R3X", "D-O", "BB-8", "CB-23", "R2-D2", "Chopper", "Boss B9", "Mister Bones", "IG-11 Marshal", "WG-22", "B1 Mercenary", "C-3PO", "Scourge Prime"]
     };
     const VARIANTS = ["Par défaut", "Or", "Diamant", "Multicolore", "Beskar", "Galactique", "Stellar", "Kyber", "Fléau"];
+    const KYBER_COLORS = ["Blanc", "Vert", "Bleu", "Violet", "Jaune"];
+    const KYBER_COLOR_STYLES = {
+      "Blanc": { frame: ["#aeb9c5", "#ffffff", "#d9e1e9"], tint: ["#ffffff", "#edf2f7", "#8995a2"] },
+      "Vert": { frame: ["#176b3b", "#63d58d", "#b9f4ca"], tint: ["#f1fff5", "#dcf8e5", "#25834d"] },
+      "Bleu": { frame: ["#1555a5", "#58b8ff", "#c5edff"], tint: ["#f0f9ff", "#dcefff", "#2879bf"] },
+      "Violet": { frame: ["#54278c", "#a778ef", "#ead8ff"], tint: ["#faf5ff", "#efe4ff", "#7546ad"] },
+      "Jaune": { frame: ["#9a7300", "#f7d54b", "#fff1a8"], tint: ["#fffdf0", "#fff4c4", "#9d7800"] }
+    };
     const RARITY_CLASSES = {
       "Typique": "rarity-typique",
       "Rare": "rarity-rare",
@@ -521,9 +554,43 @@
       ...DATA.iconics.map(name => ({ name, group: "Iconique", iconic: true }))
     ];
 
-    const count = () => Object.values(saved).filter(Boolean).length;
+    const VARIANT_TOTAL = VARIANTS.length - 1 + KYBER_COLORS.length;
+    const TOTAL_COLLECTION = all.reduce((total, droid) => total + (droid.iconic ? 1 : VARIANT_TOTAL), 0);
+
     function key(droid, index) {
       return droid.iconic ? droid.name : `${droid.name}::${index}`;
+    }
+
+    function kyberKey(droid, color) {
+      return `${droid.name}::Kyber::${color}`;
+    }
+
+    function kyberCount(droid) {
+      return KYBER_COLORS.reduce((total, color) => total + Number(!!saved[kyberKey(droid, color)]), 0);
+    }
+
+    function variantObtained(droid, variant, index = VARIANTS.indexOf(variant)) {
+      if (droid.iconic) return !!saved[key(droid)];
+      if (variant === "Kyber") return kyberCount(droid) > 0 || !!saved[key(droid, index)];
+      return !!saved[key(droid, index)];
+    }
+
+    function droidCollectedCount(droid) {
+      if (droid.iconic) return Number(!!saved[key(droid)]);
+      const regularCount = VARIANTS.reduce((total, variant, index) => {
+        return total + Number(variant !== "Kyber" && variantObtained(droid, variant, index));
+      }, 0);
+      const colorsCollected = kyberCount(droid);
+      const legacyKyber = saved[key(droid, VARIANTS.indexOf("Kyber"))] && colorsCollected === 0 ? 1 : 0;
+      return regularCount + Math.max(colorsCollected, legacyKyber);
+    }
+
+    function droidVariantTotal(droid) {
+      return droid.iconic ? 1 : VARIANT_TOTAL;
+    }
+
+    function count() {
+      return all.reduce((total, droid) => total + droidCollectedCount(droid), 0);
     }
 
     function setTheme(theme) {
@@ -571,7 +638,7 @@
     function isDroidComplete(droid) {
       return droid.iconic
         ? !!saved[key(droid)]
-        : VARIANTS.every((_, index) => !!saved[key(droid, index)]);
+        : droidCollectedCount(droid) === droidVariantTotal(droid);
     }
 
     function jumpToGroup(groupName) {
@@ -588,8 +655,8 @@
     function refresh() {
       const total = count();
       document.getElementById("count").textContent = total;
-      document.getElementById("pct").textContent = (total / 923 * 100).toFixed(1).replace(".", ",");
-      document.getElementById("bar").style.width = `${total / 923 * 100}%`;
+      document.getElementById("pct").textContent = (total / TOTAL_COLLECTION * 100).toFixed(1).replace(".", ",");
+      document.getElementById("bar").style.width = `${total / TOTAL_COLLECTION * 100}%`;
       renderRaritySummary();
     }
 
@@ -603,11 +670,8 @@
       ];
 
       for (const group of groups) {
-        const total = group.items.reduce((sum, droid) => sum + (droid.iconic ? 1 : VARIANTS.length), 0);
-        const collected = group.items.reduce((sum, droid) => {
-          if (droid.iconic) return sum + (saved[key(droid)] ? 1 : 0);
-          return sum + VARIANTS.reduce((variantCount, _, index) => variantCount + (saved[key(droid, index)] ? 1 : 0), 0);
-        }, 0);
+        const total = group.items.reduce((sum, droid) => sum + droidVariantTotal(droid), 0);
+        const collected = group.items.reduce((sum, droid) => sum + droidCollectedCount(droid), 0);
         const percentage = total ? collected / total * 100 : 0;
         const card = document.createElement("button");
         card.type = "button";
@@ -654,8 +718,7 @@
         const items = group.items.filter(droid => {
           if (!droid.name.toLowerCase().includes(query)) return false;
           if (selectedVariant === "all") return true;
-          const variantIndex = VARIANTS.indexOf(selectedVariant);
-          return !droid.iconic && !!saved[key(droid, variantIndex)];
+          return !droid.iconic && variantObtained(droid, selectedVariant);
         });
         if (!items.length) continue;
         shown += items.length;
@@ -671,16 +734,14 @@
         for (const droid of items) {
           const isDone = droid.iconic
             ? !!saved[key(droid)]
-            : VARIANTS.every((_, index) => !!saved[key(droid, index)]);
-          const obtainedCount = droid.iconic
-            ? Number(isDone)
-            : VARIANTS.reduce((total, _, index) => total + Number(!!saved[key(droid, index)]), 0);
-          const variantTotal = droid.iconic ? 1 : VARIANTS.length;
+            : droidCollectedCount(droid) === droidVariantTotal(droid);
+          const obtainedCount = droidCollectedCount(droid);
+          const variantTotal = droidVariantTotal(droid);
           const button = document.createElement("button");
           button.className = `droid ${RARITY_CLASSES[droid.group] || ""}${isDone ? " done" : ""}`;
           if (isDone) button.style.setProperty("--variant-frame", "var(--rarity-ink, #cbd5e1)");
           if (!droid.iconic) {
-            const ownedVariants = VARIANTS.filter((_, index) => !!saved[key(droid, index)]);
+            const ownedVariants = VARIANTS.filter((variant, index) => variantObtained(droid, variant, index));
             if (ownedVariants.length && !isDone) {
               const colors = ownedVariants.flatMap(variant => VARIANT_FRAMES[variant]);
               button.style.setProperty("--variant-frame", `linear-gradient(120deg, ${colors.join(", ")})`);
@@ -733,33 +794,82 @@
         : "Cochez les variantes que vous avez obtenues.";
       const root = document.getElementById("checks");
       root.innerHTML = "";
-      const names = droid.iconic ? ["Obtenu"] : VARIANTS;
-
-      names.forEach((variant, index) => {
+      const renderCheck = (variant, index, parent, options = {}) => {
         const label = document.createElement("label");
         label.className = "check variant-option";
-        const frame = VARIANT_FRAMES[variant] || VARIANT_FRAMES.Or;
-        const tints = VARIANT_TINTS[variant] || VARIANT_TINTS.Or;
+        const colors = options.kyberColor ? KYBER_COLOR_STYLES[options.kyberColor] : null;
+        const frame = colors?.frame || VARIANT_FRAMES[variant] || VARIANT_FRAMES.Or;
+        const tints = colors?.tint || VARIANT_TINTS[variant] || VARIANT_TINTS.Or;
         label.style.setProperty("--variant-frame", `linear-gradient(120deg, ${frame.join(", ")})`);
         label.style.setProperty("--variant-tint", tints[0]);
         label.style.setProperty("--variant-active-tint", tints[1]);
         label.style.setProperty("--variant-input-color", tints[2]);
-        if (VARIANT_CLASSES[variant]) label.classList.add(VARIANT_CLASSES[variant]);
+        if (!colors && VARIANT_CLASSES[variant]) label.classList.add(VARIANT_CLASSES[variant]);
         const input = document.createElement("input");
         input.type = "checkbox";
-        input.checked = !!saved[key(droid, droid.iconic ? undefined : index)];
+        input.checked = options.kyberColor
+          ? !!saved[kyberKey(droid, options.kyberColor)]
+          : !!saved[key(droid, droid.iconic ? undefined : index)];
         input.onchange = () => {
           const wasComplete = isDroidComplete(droid);
-          saved[key(droid, droid.iconic ? undefined : index)] = input.checked;
+          if (options.kyberColor) {
+            saved[kyberKey(droid, options.kyberColor)] = input.checked;
+            if (input.checked) delete saved[key(droid, VARIANTS.indexOf("Kyber"))];
+          } else {
+            saved[key(droid, droid.iconic ? undefined : index)] = input.checked;
+          }
           const isComplete = isDroidComplete(droid);
           if (input.checked) playSound(isComplete && !wasComplete);
           localStorage.setItem(KEY, JSON.stringify(saved));
+          if (options.kyberColor) {
+            const collectedColors = kyberCount(droid);
+            const hasLegacyKyber = !!saved[key(droid, VARIANTS.indexOf("Kyber"))] && collectedColors === 0;
+            document.getElementById("kyberCount").textContent = hasLegacyKyber
+              ? "1/5 · couleur à préciser"
+              : `${collectedColors}/5`;
+            document.getElementById("kyberLegacyNote").hidden = !hasLegacyKyber;
+          }
           refresh();
         };
         const text = document.createElement("span");
-        text.textContent = variant;
+        text.textContent = options.kyberColor || variant;
         label.append(input, text);
-        root.append(label);
+        parent.append(label);
+      };
+
+      if (droid.iconic) {
+        renderCheck("Obtenu", undefined, root);
+        return;
+      }
+
+      VARIANTS.forEach((variant, index) => {
+        if (variant !== "Kyber") {
+          renderCheck(variant, index, root);
+          return;
+        }
+
+        const kyber = document.createElement("details");
+        kyber.className = "kyber-group";
+        const summary = document.createElement("summary");
+        const title = document.createElement("span");
+        title.textContent = "Kyber";
+        const countLabel = document.createElement("span");
+        countLabel.className = "kyber-count";
+        countLabel.id = "kyberCount";
+        const hasLegacyKyber = !!saved[key(droid, index)] && kyberCount(droid) === 0;
+        countLabel.textContent = hasLegacyKyber ? "1/5 · couleur à préciser" : `${kyberCount(droid)}/5`;
+        summary.append(title, countLabel);
+        const options = document.createElement("div");
+        options.className = "kyber-options checks";
+        const legacyNote = document.createElement("p");
+        legacyNote.className = "kyber-legacy-note";
+        legacyNote.id = "kyberLegacyNote";
+        legacyNote.hidden = !hasLegacyKyber;
+        legacyNote.textContent = "Votre ancienne progression Kyber est conservée. Cochez les couleurs obtenues pour la préciser.";
+        options.append(legacyNote);
+        KYBER_COLORS.forEach(color => renderCheck("Kyber", index, options, { kyberColor: color }));
+        kyber.append(summary, options);
+        root.append(kyber);
       });
     }
 

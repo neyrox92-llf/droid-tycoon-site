@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Star Wars Droid Tycoon",
+  "short_name": "Droid Tycoon",
+  "description": "Suivez les variantes et la progression de votre collection de droïdes.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#101923",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

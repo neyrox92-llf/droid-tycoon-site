@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Suivez les variantes et la progression de votre collection Star Wars Droid Tycoon.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Droid Tycoon | Ma collection</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #6b7785;
+      --paper: #f1f5f9;
+      --card: #fff;
+      --line: #e2e8ef;
+      --navy: #101d31;
+      --blue: #477fa6;
+      --green: #23845c;
+      --shadow: 0 14px 38px #16283d0d;
+    }
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e6edf5;
+      --muted: #a4b1c0;
+      --paper: #101721;
+      --card: #1b2634;
+      --line: #334154;
+      --navy: #101d31;
+      --blue: #8bc4e9;
+      --green: #6bc99a;
+      --shadow: 0 14px 38px #00000035;
+      background: radial-gradient(ellipse at 50% 0, #26384b 0, transparent 38rem), var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 0, #e2ebf3 0, transparent 38rem),
+        var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 20px 46px;
+      background: linear-gradient(120deg, #101d31 0%, #173754 65%, #24516a 100%);
+      color: #fff;
+    }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .head-copy { min-width: 0; }
+    .theme-toggle {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 1px solid #ffffff50;
+      border-radius: 10px;
+      background: #ffffff12;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { background: #ffffff22; }
+
+    header::after {
+      position: absolute;
+      right: max(4vw, calc((100vw - 900px) / 2));
+      bottom: -96px;
+      width: 250px;
+      height: 250px;
+      border: 1px solid #ffffff14;
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px #ffffff08, 0 0 0 58px #ffffff06;
+      content: "";
+      pointer-events: none;
+    }
+
+    .head { position: relative; z-index: 1; max-width: 900px; margin: auto; }
+    .eyebrow {
+      color: #b7d1e4;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 36px); line-height: 1.12; letter-spacing: -.04em; }
+    .sub { color: #c4d2df; font-size: 14px; }
+
+    main { max-width: 900px; margin: auto; padding: 0 16px 48px; }
+    .summary {
+      position: relative;
+      overflow: hidden;
+      margin-top: -18px;
+      padding: 21px 22px 18px;
+      border: 1px solid #ffffff;
+      border-radius: 18px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    body[data-theme="dark"] .summary,
+    body[data-theme="dark"] .search,
+    body[data-theme="dark"] .filter select,
+    body[data-theme="dark"] .detailcard,
+    body[data-theme="dark"] .action,
+    body[data-theme="dark"] .check,
+    body[data-theme="dark"] .droid {
+      background-color: var(--card);
+      color: var(--ink);
+    }
+    body[data-theme="dark"] .summary { border-color: var(--line); }
+    body[data-theme="dark"] .droid {
+      background:
+        linear-gradient(var(--rarity-bg-dark, #253246), var(--rarity-bg-dark, #253246)) padding-box,
+        var(--variant-frame, #334154) border-box;
+    }
+    body[data-theme="dark"] .rarity-typique { --rarity-bg-dark: #193b2a; --rarity-bg: #193b2a; --rarity-ink: #84d9a1; }
+    body[data-theme="dark"] .rarity-rare { --rarity-bg-dark: #1b3150; --rarity-bg: #1b3150; --rarity-ink: #9dc2ff; }
+    body[data-theme="dark"] .rarity-epique { --rarity-bg-dark: #312148; --rarity-bg: #312148; --rarity-ink: #d3b2ff; }
+    body[data-theme="dark"] .rarity-legendaire { --rarity-bg-dark: #4a2d16; --rarity-bg: #4a2d16; --rarity-ink: #ffc184; }
+    body[data-theme="dark"] .rarity-mythique { --rarity-bg-dark: #4c1d32; --rarity-bg: #4c1d32; --rarity-ink: #ff9fc4; }
+    body[data-theme="dark"] .rarity-iconique { --rarity-bg-dark: #493c0c; --rarity-bg: #493c0c; --rarity-ink: #ffe579; }
+    body[data-theme="dark"] .rarity-a-identifier { --rarity-bg-dark: #253246; --rarity-bg: #253246; --rarity-ink: #b8c5d3; }
+    body[data-theme="dark"] .droid.done .status { color: var(--rarity-ink); }
+    body[data-theme="dark"] .total { color: #a4b1c0 !important; }
+    body[data-theme="dark"] .track { background: #334154; }
+    body[data-theme="dark"] .group h3 { color: #b4c1ce; }
+    body[data-theme="dark"] .group h3::after { background: #334154; }
+    body[data-theme="dark"] .search::placeholder { color: #91a0b0; }
+    body[data-theme="dark"] .filter { color: #b4c1ce; }
+    body[data-theme="dark"] .filter select,
+    body[data-theme="dark"] .search { border-color: var(--line); }
+    body[data-theme="dark"] .check {
+      background:
+        linear-gradient(#1b2634, #1b2634) padding-box,
+        var(--variant-frame, #334154) border-box;
+    }
+    body[data-theme="dark"] .check:has(input:checked) {
+      background:
+        linear-gradient(#28394b, #28394b) padding-box,
+        var(--variant-frame, #b9ddca) border-box;
+    }
+    body[data-theme="dark"] .action { border-color: var(--line); }
+    body[data-theme="dark"] .action:hover { background: #253246; }
+    .sumtop { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+    .smallcap { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .number { font-size: 34px; font-weight: 850; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .total { color: #8995a2; font-size: 17px; font-weight: 650; }
+    .percent { color: var(--green); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .track { height: 9px; overflow: hidden; margin: 13px 0 7px; border-radius: 20px; background: #e8eef2; }
+    .bar { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #23845c, #56b481); transition: width .25s ease; }
+    .summaryfoot { color: var(--muted); font-size: 12px; }
+    .rarity-summary { margin-top: 21px; }
+    .rarity-summary h2 { margin: 0 2px 10px; font-size: 16px; letter-spacing: -.02em; }
+    .rarity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .rarity-card {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid color-mix(in srgb, var(--rarity-ink) 24%, white);
+      border-radius: 12px;
+      background: var(--rarity-bg);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .rarity-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px #17212b16; }
+    .rarity-card:focus-visible { outline: 3px solid var(--rarity-ink); outline-offset: 2px; }
+    .rarity-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .rarity-card h3 { margin: 0; color: var(--rarity-ink); font-size: 12px; }
+    .rarity-card-percent { color: var(--rarity-ink); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rarity-card-count { margin-top: 3px; color: var(--ink); font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .rarity-card-track { height: 5px; overflow: hidden; margin-top: 8px; border-radius: 10px; background: #ffffffa6; }
+    .rarity-card-bar { width: 0; height: 100%; border-radius: inherit; background: var(--rarity-ink); transition: width .25s ease; }
+    .theme-toggle:focus-visible { outline: 3px solid #72a8ce; outline-offset: 2px; }
+    .group { scroll-margin-top: 16px; }
+
+    .sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 27px 2px 11px; }
+    .sectionhead h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    .search {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 3px 12px #17212b06;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search::placeholder { color: #98a3ae; }
+    .search:focus { border-color: var(--blue); box-shadow: 0 0 0 4px #477fa61a; }
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .filter { display: grid; gap: 5px; color: #647384; font-size: 11px; font-weight: 750; }
+    .filter select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 34px 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .filter select:focus { border-color: var(--blue); box-shadow: 0 0 0 4px #477fa61a; }
+
+    .group { margin: 22px 0; }
+    .group h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 2px 10px;
+      color: #647384;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .group h3::after { height: 1px; flex: 1; background: #dce4eb; content: ""; }
+    .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .rarity-typique { --rarity-bg: #c9f2d4; --rarity-ink: #165a31; }
+    .rarity-rare { --rarity-bg: #c8dcff; --rarity-ink: #204f91; }
+    .rarity-epique { --rarity-bg: #dec7ff; --rarity-ink: #542585; }
+    .rarity-legendaire { --rarity-bg: #ffd0a1; --rarity-ink: #8a4211; }
+    .rarity-mythique { --rarity-bg: #ffb6d2; --rarity-ink: #851940; }
+    .rarity-iconique { --rarity-bg: #ffe87a; --rarity-ink: #654d00; }
+    .rarity-a-identifier { --rarity-bg: #f7f9fb; --rarity-ink: #647384; }
+    .droid {
+      display: flex;
+      min-height: 53px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 13px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      background:
+        linear-gradient(var(--rarity-bg, #fff), var(--rarity-bg, #fff)) padding-box,
+        var(--variant-frame, #dfe5eb) border-box;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: inset 4px 0 var(--rarity-ink, #cbd5e1), 0 2px 8px #17212b05;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .droid:hover {
+      transform: translateY(-1px);
+      box-shadow: inset 4px 0 var(--rarity-ink, #cbd5e1), 0 7px 16px #17212b0c;
+    }
+    .droid:focus-visible, .back:focus-visible, .action:focus-visible {
+      outline: 3px solid #72a8ce;
+      outline-offset: 2px;
+    }
+    .droid span:first-child { font-size: 13px; font-weight: 650; }
+    .status { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .droid.done .status { color: var(--rarity-ink, var(--green)); font-weight: 750; }
+    .complete-mark {
+      display: inline-grid;
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--rarity-ink, var(--green));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .droid.variant-galactique,
+    .droid.variant-stellaire,
+    .droid.variant-kyber,
+    .droid.variant-fleau { background-size: 100% 100%, 220% 220%; }
+    .droid.variant-galactique { animation: galacticShimmer 5s ease-in-out infinite; }
+    .droid.variant-stellaire { animation: stellarShimmer 4s ease-in-out infinite; }
+    .droid.variant-kyber { animation: kyberGlow 6s ease-in-out infinite; }
+    .droid.variant-fleau { animation: fleauGlint 4s ease-in-out infinite; }
+    .droid.done {
+      --variant-frame: var(--rarity-ink, #cbd5e1);
+      animation: none;
+    }
+    @keyframes galacticShimmer {
+      0%, 100% { background-position: 0 0, 0% 50%; }
+      50% { background-position: 0 0, 100% 50%; }
+    }
+    @keyframes stellarShimmer {
+      0%, 100% { background-position: 0 0, 0% 50%; filter: drop-shadow(0 0 1px #d6ad3e66); }
+      50% { background-position: 0 0, 100% 50%; filter: drop-shadow(0 0 4px #d6ad3e99); }
+    }
+    @keyframes kyberGlow {
+      0%, 100% { background-position: 0 0, 0% 50%; }
+      50% { background-position: 0 0, 100% 50%; }
+    }
+    @keyframes fleauGlint {
+      0%, 100% { background-position: 0 0, 0% 50%; filter: drop-shadow(0 0 1px #c2a0ff55); }
+      50% { background-position: 0 0, 100% 50%; filter: drop-shadow(0 0 4px #eadfffaa); }
+    }
+
+    #detail { display: none; }
+    .back { padding: 10px 0; border: 0; background: transparent; color: var(--blue); font-weight: 750; cursor: pointer; }
+    .detailcard {
+      margin-top: 8px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .tag { display: inline-block; padding: 5px 10px; border-radius: 30px; background: #edf3f7; color: #536475; font-size: 11px; font-weight: 750; }
+    .detailcard h2 { margin: 9px 0 2px; font-size: 26px; letter-spacing: -.035em; }
+    .hint { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .check {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 2px solid transparent;
+      border-radius: 11px;
+      background:
+        linear-gradient(var(--variant-tint, #fff), var(--variant-tint, #fff)) padding-box,
+        var(--variant-frame, #dfe5eb) border-box;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .check:has(input:checked) {
+      background:
+        linear-gradient(var(--variant-active-tint, #f5fbf7), var(--variant-active-tint, #f5fbf7)) padding-box,
+        var(--variant-frame, #b9ddca) border-box;
+      box-shadow: 0 0 0 2px #17212b0a;
+    }
+    .check.variant-galactique,
+    .check.variant-stellaire,
+    .check.variant-kyber,
+    .check.variant-fleau { background-size: 100% 100%, 220% 220%; }
+    .check.variant-galactique { animation: galacticShimmer 5s ease-in-out infinite; }
+    .check.variant-stellaire { animation: stellarShimmer 4s ease-in-out infinite; }
+    .check.variant-kyber { animation: kyberGlow 6s ease-in-out infinite; }
+    .check.variant-fleau { animation: fleauGlint 4s ease-in-out infinite; }
+    .check input { width: 19px; height: 19px; margin: 0; accent-color: var(--variant-input-color, var(--green)); }
+    .check span { font-size: 13px; font-weight: 650; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .action { padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #34495c; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+    .action:hover { border-color: #bdcbd6; background: #f8fafc; }
+    .note { margin: 19px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    @media (min-width: 650px) {
+      .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .rarity-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 430px) {
+      header { padding: 27px 18px 40px; }
+      main { padding-right: 13px; padding-left: 13px; }
+      .list, .checks { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .rarity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .number { font-size: 29px; }
+      .summary { padding: 18px; }
+      .detailcard { padding: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head">
+      <div class="head-copy">
+        <div class="eyebrow">Collection tracker</div>
+        <h1>Star Wars Droid Tycoon</h1>
+        <div class="sub">Suivez votre collection, droïde par droïde.</div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Mode sombre</button>
+    </div>
+  </header>
+  <main>
+    <section id="home">
+      <div class="summary">
+        <div class="sumtop">
+          <div>
+            <div class="smallcap">Droïdes collectionnés</div>
+            <div class="number"><span id="count">0</span> <span class="total">/ 923</span></div>
+          </div>
+          <div class="percent"><span id="pct">0,0</span> %</div>
+        </div>
+        <div class="track"><div class="bar" id="bar"></div></div>
+        <div class="summaryfoot">Votre progression globale</div>
+      </div>
+      <section class="rarity-summary" aria-labelledby="raritySummaryTitle">
+        <h2 id="raritySummaryTitle">Progression par rareté</h2>
+        <div class="rarity-grid" id="raritySummary"></div>
+      </section>
+      <div class="sectionhead">
+        <h2>Ma collection</h2>
+        <span class="status" id="visibleCount"></span>
+      </div>
+      <input class="search" id="search" placeholder="Rechercher un droïde…" aria-label="Rechercher un droïde">
+      <div class="filters">
+        <label class="filter" for="rarityFilter">
+          Filtrer par rareté
+          <select id="rarityFilter">
+            <option value="all">Toutes les raretés</option>
+            <option value="Typique">Typique</option>
+            <option value="Rare">Rare</option>
+            <option value="Épique">Épique</option>
+            <option value="Légendaire">Légendaire</option>
+            <option value="Mythique">Mythique</option>
+            <option value="Iconiques">Iconique</option>
+            <option value="À identifier">À identifier</option>
+          </select>
+        </label>
+        <label class="filter" for="variantFilter">
+          Variante possédée
+          <select id="variantFilter">
+            <option value="all">Toutes les variantes</option>
+          </select>
+        </label>
+      </div>
+      <div id="list"></div>
+      <p class="note">La progression est enregistrée automatiquement dans ce navigateur. Les 28 fusions droïdes sont provisoires.</p>
+    </section>
+    <section id="detail">
+      <button class="back" id="back">← Retour à ma collection</button>
+      <div class="detailcard">
+        <span class="tag" id="category"></span>
+        <h2 id="droidName"></h2>
+        <p class="hint" id="hint">Cochez les variantes que vous avez obtenues.</p>
+        <div class="checks" id="checks"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const DATA = {
+      groups: [
+        { name: "Typique", droids: ["Moose", "Pit", "Gonk", "CB", "R3", "R5", "R8", "Imperial Probe", "B1 Battle", "DRK-1 Probe", "ID10"] },
+        { name: "Rare", droids: ["BDX Explorer", "Arg", "Senat Overcam", "BU-4D", "Balkor", "Roll R", "Egg 58", "Deux BB", "ALT", "R4", "R9", "B1 Security", "NAV-X", "Vect", "Vect Arm", "OV-R", "SA-5"] },
+        { name: "Épique", droids: ["Ground Mech", "Low", "AMP Walker", "Sentry", "Opti Pod", "Gun Runner", "EGL", "KT", "BB", "R2", "R6", "Track R", "Orb Walker", "Util Tech", "MPH", "B1 Heavy", "B2 Super", "B2 Heavy", "Strike Orb", "All R", "LNG Shot", "LOM"] },
+        { name: "Légendaire", droids: ["Proto Roller", "Mecha Droid", "Mono Walker", "J-09 4MN", "PL-NK", "BB-9", "R7", "B2 RP", "Cyclo Grav", "Opti ST-RK", "PZ"] },
+        { name: "Mythique", droids: ["Snow Moose", "Rick", "Load Lifter", "Lep", "Rick 1200", "DR FTR", "Seek Lens", "Moe Track", "Tree Tech", "ECG", "IG KX", "TDA"] }
+      ],
+      iconics: ["B2 MO", "DJ R3X", "D-O", "BB-8", "CB-23", "R2-D2", "Chopper", "Boss B9", "Mister Bones", "IG-11 Marshal", "WG-22", "B1 Mercenary", "C-3PO", "Scourge Prime"]
+    };
+    const VARIANTS = ["Par défaut", "Or", "Diamant", "Multicolore", "Beskar", "Galactique", "Stellar", "Kyber", "Fléau"];
+    const RARITY_CLASSES = {
+      "Typique": "rarity-typique",
+      "Rare": "rarity-rare",
+      "Épique": "rarity-epique",
+      "Légendaire": "rarity-legendaire",
+      "Mythique": "rarity-mythique",
+      "Iconique": "rarity-iconique",
+      "À identifier": "rarity-a-identifier"
+    };
+    const VARIANT_FRAMES = {
+      "Par défaut": ["#cbd5e1", "#f8fafc", "#cbd5e1"],
+      "Or": ["#a66a08", "#f7d66a", "#fff1b8", "#bd8616"],
+      "Diamant": ["#72d5f3", "#effcff", "#62a9ed"],
+      "Multicolore": ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93", "#ff595e"],
+      "Beskar": ["#55616e", "#d9e0e5", "#85919c"],
+      "Galactique": ["#48217d", "#a77bda", "#f4eaff", "#6943a0", "#48217d"],
+      "Stellar": ["#a97910", "#f4d36a", "#fff8d8", "#c49320"],
+      "Kyber": ["#42c98a", "#4b9df5", "#9d68ed", "#f2cb50", "#42c98a"],
+      "Fléau": ["#260b36", "#4c176d", "#f4eaff", "#34104c", "#260b36"]
+    };
+    const VARIANT_TINTS = {
+      "Par défaut": ["#f8fafc", "#edf1f5", "#8995a2"],
+      "Or": ["#fffaf0", "#fff0c2", "#bd8616"],
+      "Diamant": ["#f2fcff", "#dff7ff", "#3199ca"],
+      "Multicolore": ["#fff8fb", "#fce8f3", "#9a4f91"],
+      "Beskar": ["#f5f7f8", "#e4e9ec", "#697783"],
+      "Galactique": ["#faf6ff", "#eee1ff", "#7447a8"],
+      "Stellar": ["#fffdf2", "#fff2c4", "#b1831a"],
+      "Kyber": ["#f5f9ff", "#e8f3ff", "#4b82b7"],
+      "Fléau": ["#faf5ff", "#eee2f7", "#54266e"]
+    };
+    const VARIANT_CLASSES = {
+      "Galactique": "variant-galactique",
+      "Stellar": "variant-stellaire",
+      "Kyber": "variant-kyber",
+      "Fléau": "variant-fleau"
+    };
+    const KEY = "droid-tycoon-clean-v1";
+    const THEME_KEY = `${KEY}-theme`;
+
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+    } catch (error) {
+      saved = {};
+    }
+
+    const all = [
+      ...DATA.groups.flatMap(group => group.droids.map(name => ({ name, group: group.name, iconic: false }))),
+      ...Array.from({ length: 28 }, (_, index) => ({ name: `Fusion droïde ${index + 1}`, group: "À identifier", iconic: false })),
+      ...DATA.iconics.map(name => ({ name, group: "Iconique", iconic: true }))
+    ];
+
+    const count = () => Object.values(saved).filter(Boolean).length;
+    function key(droid, index) {
+      return droid.iconic ? droid.name : `${droid.name}::${index}`;
+    }
+
+    function setTheme(theme) {
+      document.body.dataset.theme = theme;
+      const toggle = document.getElementById("themeToggle");
+      const isDark = theme === "dark";
+      toggle.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+      toggle.setAttribute("aria-pressed", String(isDark));
+      document.querySelector('meta[name="theme-color"]').content = isDark ? "#101721" : "#101923";
+    }
+
+    function jumpToGroup(groupName) {
+      document.getElementById("search").value = "";
+      document.getElementById("rarityFilter").value = "all";
+      document.getElementById("variantFilter").value = "all";
+      render();
+      const targetName = groupName === "Iconique" ? "Iconiques" : groupName;
+      const target = Array.from(document.querySelectorAll("#list .group"))
+        .find(section => section.querySelector("h3")?.textContent === targetName);
+      target?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    function refresh() {
+      const total = count();
+      document.getElementById("count").textContent = total;
+      document.getElementById("pct").textContent = (total / 923 * 100).toFixed(1).replace(".", ",");
+      document.getElementById("bar").style.width = `${total / 923 * 100}%`;
+      renderRaritySummary();
+    }
+
+    function renderRaritySummary() {
+      const root = document.getElementById("raritySummary");
+      root.innerHTML = "";
+      const groups = [
+        ...DATA.groups.map(group => ({ name: group.name, items: all.filter(droid => droid.group === group.name) })),
+        { name: "À identifier", items: all.filter(droid => droid.group === "À identifier") },
+        { name: "Iconique", items: all.filter(droid => droid.iconic) }
+      ];
+
+      for (const group of groups) {
+        const total = group.items.reduce((sum, droid) => sum + (droid.iconic ? 1 : VARIANTS.length), 0);
+        const collected = group.items.reduce((sum, droid) => {
+          if (droid.iconic) return sum + (saved[key(droid)] ? 1 : 0);
+          return sum + VARIANTS.reduce((variantCount, _, index) => variantCount + (saved[key(droid, index)] ? 1 : 0), 0);
+        }, 0);
+        const percentage = total ? collected / total * 100 : 0;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `rarity-card ${RARITY_CLASSES[group.name] || ""}`;
+        card.setAttribute("aria-label", `Afficher les droïdes de rareté ${group.name}`);
+        card.onclick = () => jumpToGroup(group.name);
+        const top = document.createElement("div");
+        top.className = "rarity-card-top";
+        const heading = document.createElement("h3");
+        heading.textContent = group.name;
+        const percent = document.createElement("span");
+        percent.className = "rarity-card-percent";
+        percent.textContent = `${percentage.toFixed(1).replace(".", ",")} %`;
+        const countLabel = document.createElement("div");
+        countLabel.className = "rarity-card-count";
+        countLabel.textContent = `${collected} / ${total}`;
+        const track = document.createElement("div");
+        track.className = "rarity-card-track";
+        const bar = document.createElement("div");
+        bar.className = "rarity-card-bar";
+        bar.style.width = `${percentage}%`;
+        track.append(bar);
+        top.append(heading, percent);
+        card.append(top, countLabel, track);
+        root.append(card);
+      }
+    }
+
+    function render() {
+      const query = document.getElementById("search").value.toLowerCase().trim();
+      const selectedRarity = document.getElementById("rarityFilter").value;
+      const selectedVariant = document.getElementById("variantFilter").value;
+      const root = document.getElementById("list");
+      root.innerHTML = "";
+      let shown = 0;
+      const sets = [
+        ...DATA.groups.map(group => ({ name: group.name, items: all.filter(droid => droid.group === group.name) })),
+        { name: "À identifier", items: all.filter(droid => droid.group === "À identifier") },
+        { name: "Iconiques", items: all.filter(droid => droid.iconic) }
+      ];
+
+      for (const group of sets) {
+        if (selectedRarity !== "all" && group.name !== selectedRarity) continue;
+        const items = group.items.filter(droid => {
+          if (!droid.name.toLowerCase().includes(query)) return false;
+          if (selectedVariant === "all") return true;
+          const variantIndex = VARIANTS.indexOf(selectedVariant);
+          return !droid.iconic && !!saved[key(droid, variantIndex)];
+        });
+        if (!items.length) continue;
+        shown += items.length;
+        const section = document.createElement("section");
+        section.className = "group";
+        section.id = `rarity-${group.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const heading = document.createElement("h3");
+        heading.textContent = group.name;
+        const list = document.createElement("div");
+        list.className = "list";
+        section.append(heading, list);
+
+        for (const droid of items) {
+          const isDone = droid.iconic
+            ? !!saved[key(droid)]
+            : VARIANTS.every((_, index) => !!saved[key(droid, index)]);
+          const obtainedCount = droid.iconic
+            ? Number(isDone)
+            : VARIANTS.reduce((total, _, index) => total + Number(!!saved[key(droid, index)]), 0);
+          const variantTotal = droid.iconic ? 1 : VARIANTS.length;
+          const button = document.createElement("button");
+          button.className = `droid ${RARITY_CLASSES[droid.group] || ""}${isDone ? " done" : ""}`;
+          if (isDone) button.style.setProperty("--variant-frame", "var(--rarity-ink, #cbd5e1)");
+          if (!droid.iconic) {
+            const ownedVariants = VARIANTS.filter((_, index) => !!saved[key(droid, index)]);
+            if (ownedVariants.length && !isDone) {
+              const colors = ownedVariants.flatMap(variant => VARIANT_FRAMES[variant]);
+              button.style.setProperty("--variant-frame", `linear-gradient(120deg, ${colors.join(", ")})`);
+            }
+            button.classList.add(...ownedVariants.map(variant => VARIANT_CLASSES[variant]).filter(Boolean));
+          }
+          const name = document.createElement("span");
+          name.textContent = droid.name;
+          const status = document.createElement("span");
+          status.className = "status";
+          status.textContent = `${obtainedCount}/${variantTotal}`;
+          status.title = droid.iconic
+            ? `${obtainedCount} sur ${variantTotal} obtenu`
+            : `${obtainedCount} sur ${variantTotal} variantes obtenues`;
+          button.setAttribute(
+            "aria-label",
+            `${droid.name}, ${obtainedCount} sur ${variantTotal}${droid.iconic ? " obtenu" : " variantes obtenues"}`
+          );
+          button.append(name, status);
+          if (isDone) {
+            const mark = document.createElement("span");
+            mark.className = "complete-mark";
+            mark.textContent = "✓";
+            mark.setAttribute("aria-label", "Toutes les variantes obtenues");
+            button.append(mark);
+          }
+          button.onclick = () => open(droid);
+          list.append(button);
+        }
+        root.append(section);
+      }
+      document.getElementById("visibleCount").textContent = `${shown} droïdes`;
+      if (shown === 0) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = selectedVariant === "all"
+          ? "Aucun droïde ne correspond à ces filtres."
+          : `Aucun droïde ne possède la variante « ${selectedVariant} » dans cette sélection.`;
+        root.append(empty);
+      }
+    }
+
+    function open(droid) {
+      document.getElementById("home").style.display = "none";
+      document.getElementById("detail").style.display = "block";
+      document.getElementById("category").textContent = droid.group;
+      document.getElementById("droidName").textContent = droid.name;
+      document.getElementById("hint").textContent = droid.iconic
+        ? "Une seule case pour cet Iconique."
+        : "Cochez les variantes que vous avez obtenues.";
+      const root = document.getElementById("checks");
+      root.innerHTML = "";
+      const names = droid.iconic ? ["Obtenu"] : VARIANTS;
+
+      names.forEach((variant, index) => {
+        const label = document.createElement("label");
+        label.className = "check variant-option";
+        const frame = VARIANT_FRAMES[variant] || VARIANT_FRAMES.Or;
+        const tints = VARIANT_TINTS[variant] || VARIANT_TINTS.Or;
+        label.style.setProperty("--variant-frame", `linear-gradient(120deg, ${frame.join(", ")})`);
+        label.style.setProperty("--variant-tint", tints[0]);
+        label.style.setProperty("--variant-active-tint", tints[1]);
+        label.style.setProperty("--variant-input-color", tints[2]);
+        if (VARIANT_CLASSES[variant]) label.classList.add(VARIANT_CLASSES[variant]);
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = !!saved[key(droid, droid.iconic ? undefined : index)];
+        input.onchange = () => {
+          saved[key(droid, droid.iconic ? undefined : index)] = input.checked;
+          localStorage.setItem(KEY, JSON.stringify(saved));
+          refresh();
+        };
+        const text = document.createElement("span");
+        text.textContent = variant;
+        label.append(input, text);
+        root.append(label);
+      });
+    }
+
+    document.getElementById("back").onclick = () => {
+      document.getElementById("detail").style.display = "none";
+      document.getElementById("home").style.display = "block";
+      render();
+    };
+    document.getElementById("search").oninput = render;
+    document.getElementById("rarityFilter").onchange = render;
+    document.getElementById("variantFilter").onchange = render;
+    for (const variant of [...VARIANTS.filter(name => name !== "Stellar"), "Stellar"]) {
+      const option = document.createElement("option");
+      option.value = variant;
+      option.textContent = variant;
+      document.getElementById("variantFilter").append(option);
+    }
+
+    document.getElementById("themeToggle").onclick = () => {
+      const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, nextTheme);
+      setTheme(nextTheme);
+    };
+    setTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light");
+
+    refresh();
+    render();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .catch(error => console.error("Impossible d’activer le mode hors ligne :", error));
+    }
+  </script>
+</body>
+</html>

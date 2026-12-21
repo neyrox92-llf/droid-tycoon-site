@@ -184,21 +184,21 @@
     .variant-card h3,
     .variant-card-percent { color: var(--rarity-ink); }
     .variant-card[data-variant="Multicolore"] {
-      background: linear-gradient(110deg, #ffc0cf, #ffe58a, #c8ef9b, #b2e3ff, #d9bdff);
+      background: linear-gradient(110deg, #ff8098, #ffd33f, #a9e348, #54c9e8, #ae7ce8);
     }
     .variant-card[data-variant="Kyber"] {
-      background: linear-gradient(110deg, #b8efce, #b9dcff, #ddc5ff, #fff0a8);
+      background: linear-gradient(110deg, #61d691, #57aaff, #a77af0, #ffd447);
     }
     body[data-theme="dark"] .variant-card {
-      --rarity-ink: color-mix(in srgb, var(--variant-accent) 56%, white);
-      border-color: color-mix(in srgb, var(--variant-accent) 65%, var(--line));
-      background: color-mix(in srgb, var(--variant-accent) 30%, var(--card));
+      --rarity-ink: color-mix(in srgb, var(--variant-accent) 70%, white);
+      border-color: color-mix(in srgb, var(--variant-accent) 78%, var(--line));
+      background: color-mix(in srgb, var(--variant-accent) 46%, var(--card));
     }
     body[data-theme="dark"] .variant-card[data-variant="Multicolore"] {
-      background: linear-gradient(110deg, #593443, #594c27, #3c5833, #294a5b, #483960);
+      background: linear-gradient(110deg, #743344, #725918, #476228, #285365, #563b73);
     }
     body[data-theme="dark"] .variant-card[data-variant="Kyber"] {
-      background: linear-gradient(110deg, #254a36, #263d5a, #44345d, #594a24);
+      background: linear-gradient(110deg, #236443, #254d78, #4a3479, #725717);
     }
     .rarity-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px #17212b16; }
     .rarity-card:focus-visible { outline: 3px solid var(--rarity-ink); outline-offset: 2px; }
@@ -678,15 +678,15 @@
       "Fléau": ["#faf5ff", "#eee2f7", "#54266e"]
     };
     const VARIANT_SUMMARY_STYLES = {
-      "Par défaut": { accent: "#64748b", background: "#dce4ec", ink: "#334155" },
-      "Or": { accent: "#bd8616", background: "#f5d879", ink: "#624300" },
-      "Diamant": { accent: "#1687aa", background: "#a9e8f5", ink: "#07576e" },
-      "Multicolore": { accent: "#a94c8a", background: "#f2c4dc", ink: "#692652" },
-      "Beskar": { accent: "#697783", background: "#cbd4dc", ink: "#35414b" },
-      "Galactique": { accent: "#7447a8", background: "#d8baf2", ink: "#4b2474" },
-      "Stellar": { accent: "#b1831a", background: "#f2d879", ink: "#664700" },
-      "Kyber": { accent: "#4b82b7", background: "#c3dbf5", ink: "#294f76" },
-      "Fléau": { accent: "#54266e", background: "#d4b0e5", ink: "#451b5d" }
+      "Par défaut": { accent: "#64748b", background: "#c6d0dc", ink: "#27364a" },
+      "Or": { accent: "#bd8616", background: "#efbf28", ink: "#513600" },
+      "Diamant": { accent: "#1687aa", background: "#56cce4", ink: "#064858" },
+      "Multicolore": { accent: "#a94c8a", background: "#e879b1", ink: "#5b1d43" },
+      "Beskar": { accent: "#697783", background: "#9eabb8", ink: "#303d49" },
+      "Galactique": { accent: "#7447a8", background: "#ae78df", ink: "#3d1a61" },
+      "Stellar": { accent: "#b1831a", background: "#edc43a", ink: "#5b4000" },
+      "Kyber": { accent: "#4b82b7", background: "#72b0ef", ink: "#1d4269" },
+      "Fléau": { accent: "#54266e", background: "#a460c7", ink: "#37104b" }
     };
     const VARIANT_CLASSES = {
       "Galactique": "variant-galactique",

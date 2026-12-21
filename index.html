@@ -133,7 +133,7 @@
     body[data-theme="dark"] .droid.done .status { color: var(--rarity-ink); }
     body[data-theme="dark"] .total { color: #a4b1c0 !important; }
     body[data-theme="dark"] .track { background: #334154; }
-    body[data-theme="dark"] .group h3 { color: #b4c1ce; }
+    body[data-theme="dark"] .group h3 { color: var(--rarity-ink, #b4c1ce); }
     body[data-theme="dark"] .group h3::after { background: #334154; }
     body[data-theme="dark"] .search::placeholder { color: #91a0b0; }
     body[data-theme="dark"] .filter { color: #b4c1ce; }
@@ -223,7 +223,15 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      color: var(--rarity-ink, var(--ink));
       cursor: pointer;
+      transition: background .18s ease, box-shadow .18s ease;
+    }
+    .group:not([open]) > summary {
+      background: color-mix(in srgb, var(--rarity-bg, var(--card)) 64%, var(--card));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--rarity-ink, var(--line)) 30%, transparent);
     }
     .group > summary h3 { flex: 1; margin-bottom: 0; }
     .group > summary::after,
@@ -252,7 +260,18 @@
     }
     .group h3::after { height: 1px; flex: 1; background: #dce4eb; content: ""; }
     .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .variant-group { margin: 8px 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .variant-group {
+      margin: 8px 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .variant-group:not([open]) {
+      border-color: color-mix(in srgb, var(--category-color, var(--line)) 55%, var(--line));
+      box-shadow: 0 0 16px color-mix(in srgb, var(--category-color, var(--line)) 34%, transparent);
+    }
     .variant-group > summary {
       display: flex;
       min-height: 48px;
@@ -260,7 +279,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 13px;
-      color: var(--ink);
+      color: var(--category-color, var(--ink));
       font-size: 13px;
       font-weight: 750;
       cursor: pointer;
@@ -273,7 +292,7 @@
     .variant-droid:not(.owned) { opacity: .84; }
     .variant-droid .status { font-weight: 750; }
     body[data-theme="dark"] .variant-group { border-color: var(--line); background: var(--card); }
-    body[data-theme="dark"] .variant-group > summary { color: var(--ink); }
+    body[data-theme="dark"] .variant-group > summary { color: var(--category-color, var(--ink)); }
     body[data-theme="dark"] .variant-content .variant-droid {
       background:
         linear-gradient(var(--rarity-bg-dark, #253246), var(--rarity-bg-dark, #253246)) padding-box,
@@ -805,6 +824,7 @@
       const expansionKey = `${rarity.name}::${id}`;
       const details = document.createElement("details");
       details.className = "variant-group";
+      if (options.categoryColor) details.style.setProperty("--category-color", options.categoryColor);
       details.open = expandedVariantGroups.has(expansionKey) || options.open === true;
       details.addEventListener("toggle", () => {
         if (details.open) expandedVariantGroups.add(expansionKey);
@@ -861,7 +881,9 @@
         if (!items.length) continue;
         shown += items.length;
         const section = document.createElement("details");
-        section.className = "group";
+        const rarityClass = RARITY_CLASSES[rarity.name] ||
+          (rarity.name === "Iconiques" ? RARITY_CLASSES.Iconique : "");
+        section.className = `group ${rarityClass}`;
         section.id = `rarity-${rarity.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         section.open = expandedRarityGroups.has(rarity.name) ||
           selectedRarity === rarity.name || selectedVariant !== "all";
@@ -880,7 +902,8 @@
             open: selectedVariant === "Iconique",
             isOwned: droid => !!saved[key(droid)],
             toggle: (droid, isOwned) => setVariantOwned(droid, undefined, !isOwned),
-            frameColors: VARIANT_FRAMES.Or
+            frameColors: VARIANT_FRAMES.Or,
+            categoryColor: VARIANT_TINTS.Or[2]
           });
           root.append(section);
           continue;
@@ -894,7 +917,8 @@
             isOwned: droid => !!saved[key(droid, index)],
             toggle: (droid, isOwned) => setVariantOwned(droid, index, !isOwned),
             frameColors: VARIANT_FRAMES[variant],
-            effectClass: VARIANT_CLASSES[variant]
+            effectClass: VARIANT_CLASSES[variant],
+            categoryColor: VARIANT_TINTS[variant]?.[2]
           });
         }
 
@@ -902,6 +926,7 @@
           const expansionKey = `${rarity.name}::Kyber`;
           const kyber = document.createElement("details");
           kyber.className = "variant-group";
+          kyber.style.setProperty("--category-color", VARIANT_TINTS.Kyber[2]);
           kyber.open = expandedVariantGroups.has(expansionKey) ||
             selectedVariant === "Kyber" || selectedVariant.startsWith("Kyber::");
           kyber.addEventListener("toggle", () => {
@@ -928,7 +953,8 @@
               open: selectedVariant === colorId,
               isOwned: droid => !!saved[kyberKey(droid, color)],
               toggle: (droid, isOwned) => setVariantOwned(droid, VARIANTS.indexOf("Kyber"), !isOwned, color),
-              frameColors: KYBER_COLOR_STYLES[color].frame
+              frameColors: KYBER_COLOR_STYLES[color].frame,
+              categoryColor: KYBER_COLOR_STYLES[color].tint[2]
             });
           }
 
@@ -939,7 +965,8 @@
             appendVariantGroup(kyber, rarity, legacyDroids, "Couleur à préciser", "Kyber::À préciser", {
               isOwned: () => true,
               toggle: droid => open(droid),
-              frameColors: VARIANT_FRAMES.Kyber
+              frameColors: VARIANT_FRAMES.Kyber,
+              categoryColor: VARIANT_TINTS.Kyber[2]
             });
           }
           section.append(kyber);
@@ -951,7 +978,8 @@
             isOwned: droid => !!saved[key(droid, index)],
             toggle: (droid, isOwned) => setVariantOwned(droid, index, !isOwned),
             frameColors: VARIANT_FRAMES["Fléau"],
-            effectClass: VARIANT_CLASSES["Fléau"]
+            effectClass: VARIANT_CLASSES["Fléau"],
+            categoryColor: VARIANT_TINTS["Fléau"][2]
           });
         }
         root.append(section);

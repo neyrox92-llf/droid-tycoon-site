@@ -535,18 +535,34 @@
       header { padding: 27px 18px 40px; }
       .head { align-items: flex-start; flex-direction: column; gap: 14px; }
       main { padding-right: 13px; padding-left: 13px; }
-      .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .checks { grid-template-columns: 1fr; }
       .droid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
+        min-height: 62px;
         gap: 3px 6px;
-        padding: 9px 10px;
+        padding: 8px 5px;
       }
       .droid span:first-child {
         grid-column: 1 / -1;
         min-width: 0;
         overflow-wrap: anywhere;
+        font-size: 9px;
+        line-height: 1.2;
+        text-align: center;
+      }
+      .droid .status {
+        width: 8px;
+        height: 8px;
+        justify-self: center;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--muted);
+        font-size: 0;
+      }
+      .droid.done .status {
+        background: var(--rarity-ink, var(--green));
       }
       .filters { grid-template-columns: 1fr; }
       .rarity-grid, .variant-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

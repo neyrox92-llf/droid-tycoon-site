@@ -129,7 +129,6 @@
     body[data-theme="dark"] .rarity-legendaire { --rarity-bg-dark: #4a2d16; --rarity-bg: #4a2d16; --rarity-ink: #ffc184; }
     body[data-theme="dark"] .rarity-mythique { --rarity-bg-dark: #4c1d32; --rarity-bg: #4c1d32; --rarity-ink: #ff9fc4; }
     body[data-theme="dark"] .rarity-iconique { --rarity-bg-dark: #493c0c; --rarity-bg: #493c0c; --rarity-ink: #ffe579; }
-    body[data-theme="dark"] .rarity-a-identifier { --rarity-bg-dark: #253246; --rarity-bg: #253246; --rarity-ink: #b8c5d3; }
     body[data-theme="dark"] .droid.done .status { color: var(--rarity-ink); }
     body[data-theme="dark"] .total { color: #a4b1c0 !important; }
     body[data-theme="dark"] .track { background: #334154; }
@@ -379,7 +378,6 @@
     .rarity-legendaire { --rarity-bg: #ffd0a1; --rarity-ink: #8a4211; }
     .rarity-mythique { --rarity-bg: #ffb6d2; --rarity-ink: #851940; }
     .rarity-iconique { --rarity-bg: #ffe87a; --rarity-ink: #654d00; }
-    .rarity-a-identifier { --rarity-bg: #f7f9fb; --rarity-ink: #647384; }
     .droid {
       display: flex;
       min-height: 53px;
@@ -603,7 +601,6 @@
             <option value="Légendaire">Légendaire</option>
             <option value="Mythique">Mythique</option>
             <option value="Iconiques">Iconique</option>
-            <option value="À identifier">À identifier</option>
           </select>
         </label>
         <label class="filter" for="variantFilter">
@@ -614,7 +611,7 @@
         </label>
       </div>
       <div id="list"></div>
-      <p class="note">La progression est enregistrée automatiquement dans ce navigateur. Les 28 fusions droïdes sont provisoires.</p>
+      <p class="note">La progression est enregistrée automatiquement dans ce navigateur. Les noms des 28 droïdes Fusion sont provisoires.</p>
     </section>
     <section id="detail">
       <button class="back" id="back">← Retour à ma collection</button>
@@ -629,11 +626,11 @@
   <script>
     const DATA = {
       groups: [
-        { name: "Typique", droids: ["Moose", "Pit", "Gonk", "CB", "R3", "R5", "R8", "Imperial Probe", "B1 Battle", "DRK-1 Probe", "ID10"] },
-        { name: "Rare", droids: ["BDX Explorer", "Arg", "Senat Overcam", "BU-4D", "Balkor", "Roll R", "Egg 58", "Deux BB", "ALT", "R4", "R9", "B1 Security", "NAV-X", "Vect Arm", "OV-R", "SA-5"] },
-        { name: "Épique", droids: ["Ground Mech", "Low", "AMP Walker", "Sentry", "Opti Pod", "Gun Runner", "EGL", "KT", "BB", "R2", "R6", "Track R", "Orb Walker", "Util Tech", "MPH", "B1 Heavy", "B2 Super", "B2 Heavy", "Strike Orb", "All R", "LNG Shot", "LOM"] },
-        { name: "Légendaire", droids: ["Proto Roller", "Mecha Droid", "Mono Walker", "J-09 4MN", "PL-NK", "BB-9", "R7", "B2 RP", "Cyclo Grav", "Opti ST-RK", "PZ"] },
-        { name: "Mythique", droids: ["Snow Moose", "Rick", "Load Lifter", "Lep", "Rick 1200", "DR FTR", "Seek Lens", "Moe Track", "Tree Tech", "ECG", "IG", "KX", "TDA"] }
+        { name: "Typique", droids: ["Moose", "Pit", "Gonk", "Fusion droïde 1", "CB", "R3", "R5", "R8", "Fusion droïde 2", "Imperial Probe", "B1 Battle", "DRK-1 Probe", "ID10", "Fusion droïde 3"] },
+        { name: "Rare", droids: ["BDX Explorer", "Arg", "Senat Overcam", "BU-4D", "Balkor", "Roll-R", "Fusion droïde 4", "EG-58", "Deux BB", "ALT", "R4", "R9", "Fusion droïde 5", "B1 Security", "NAV-X", "Vect Arm", "HOV-R", "Fusion droïde 6", "SA-5"] },
+        { name: "Épique", droids: ["Ground Mech", "Low", "AMP Walker", "Sentry", "Opti Pod", "Gunrunner", "Fusion droïde 7", "EGL", "KT", "Fusion droïde 8", "BB", "R2", "R6", "Track R", "Orb Walker", "Util-Tec", "Fusion droïde 9", "MPH", "Fusion droïde 10", "B1 Heavy", "B2 Super", "B2 Heavy", "Strike Orb", "All R", "LNG-Shot", "Fusion droïde 11", "Fusion droïde 12", "LOM"] },
+        { name: "Légendaire", droids: ["Proto Roller", "Mecha Droid", "Mono-Wlkr", "Fusion droïde 13", "Fusion droïde 14", "J09-4MN", "PL-NK", "BB-9", "R7", "Fusion droïde 15", "Fusion droïde 16", "B2-RP", "Cyclo Grav", "Opti-Strk", "Fusion droïde 17", "Fusion droïde 18", "PZ"] },
+        { name: "Mythique", droids: ["Snow Moose", "Rick", "Load Lifter", "Lep", "Ric-1200", "Fusion droïde 19", "Fusion droïde 20", "Fusion droïde 21", "DRFT-R", "Seek Lens", "Moe Track", "Tri-Tek", "Fusion droïde 22", "ECG", "Fusion droïde 23", "Fusion droïde 24", "IG", "KX", "Fusion droïde 25", "Fusion droïde 26", "Fusion droïde 27", "TDA", "Fusion droïde 28"] }
       ],
       iconics: ["B2 MO", "DJ R3X", "D-O", "BB-8", "CB-23", "R2-D2", "Chopper", "Boss B9", "Mister Bones", "IG-11 Marshal", "WG-22", "B1 Mercenary", "C-3PO", "Scourge Prime"]
     };
@@ -652,8 +649,7 @@
       "Épique": "rarity-epique",
       "Légendaire": "rarity-legendaire",
       "Mythique": "rarity-mythique",
-      "Iconique": "rarity-iconique",
-      "À identifier": "rarity-a-identifier"
+      "Iconique": "rarity-iconique"
     };
     const VARIANT_FRAMES = {
       "Par défaut": ["#cbd5e1", "#f8fafc", "#cbd5e1"],
@@ -710,6 +706,32 @@
       saved = {};
     }
 
+    const renamedDroids = {
+      "Roll R": "Roll-R",
+      "Egg 58": "EG-58",
+      "OV-R": "HOV-R",
+      "Gun Runner": "Gunrunner",
+      "Util Tech": "Util-Tec",
+      "LNG Shot": "LNG-Shot",
+      "Mono Walker": "Mono-Wlkr",
+      "J-09 4MN": "J09-4MN",
+      "B2 RP": "B2-RP",
+      "Opti ST-RK": "Opti-Strk",
+      "Rick 1200": "Ric-1200",
+      "DR FTR": "DRFT-R",
+      "Tree Tech": "Tri-Tek"
+    };
+    let migratedProgress = false;
+    for (const [oldName, newName] of Object.entries(renamedDroids)) {
+      for (const savedKey of Object.keys(saved).filter(item => item.startsWith(`${oldName}::`))) {
+        const newKey = `${newName}${savedKey.slice(oldName.length)}`;
+        if (!(newKey in saved)) saved[newKey] = saved[savedKey];
+        delete saved[savedKey];
+        migratedProgress = true;
+      }
+    }
+    if (migratedProgress) localStorage.setItem(KEY, JSON.stringify(saved));
+
     const legacyIgKxKeys = Object.keys(saved).filter(savedKey => savedKey.startsWith("IG KX::"));
     for (const savedKey of legacyIgKxKeys) {
       const suffix = savedKey.slice("IG KX".length);
@@ -723,7 +745,6 @@
 
     const all = [
       ...DATA.groups.flatMap(group => group.droids.map(name => ({ name, group: group.name, iconic: false }))),
-      ...Array.from({ length: 28 }, (_, index) => ({ name: `Fusion droïde ${index + 1}`, group: "À identifier", iconic: false })),
       ...DATA.iconics.map(name => ({ name, group: "Iconique", iconic: true }))
     ];
 
@@ -843,7 +864,6 @@
       root.innerHTML = "";
       const groups = [
         ...DATA.groups.map(group => ({ name: group.name, items: all.filter(droid => droid.group === group.name) })),
-        { name: "À identifier", items: all.filter(droid => droid.group === "À identifier") },
         { name: "Iconique", items: all.filter(droid => droid.iconic) }
       ];
 
@@ -1026,7 +1046,6 @@
       let shown = 0;
       const sets = [
         ...DATA.groups.map(group => ({ name: group.name, items: all.filter(droid => droid.group === group.name) })),
-        { name: "À identifier", items: all.filter(droid => droid.group === "À identifier") },
         { name: "Iconiques", items: all.filter(droid => droid.iconic) }
       ];
 

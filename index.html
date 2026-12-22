@@ -405,7 +405,18 @@
     }
     .droid span:first-child { font-size: 13px; font-weight: 650; }
     .status { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .status::before {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 50%;
+      background: var(--muted);
+      content: "";
+      vertical-align: 1px;
+    }
     .droid.done .status { color: var(--rarity-ink, var(--green)); font-weight: 750; }
+    .droid.done .status::before { background: var(--rarity-ink, var(--green)); }
     .complete-mark {
       display: inline-grid;
       width: 21px;
@@ -561,6 +572,7 @@
         background: var(--muted);
         font-size: 0;
       }
+      .droid .status::before { display: none; }
       .droid.done .status {
         background: var(--rarity-ink, var(--green));
       }

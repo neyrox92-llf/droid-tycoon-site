@@ -355,7 +355,6 @@
       text-align: right;
     }
     .variant-content { padding: 0 9px 9px; }
-    .variant-content .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .variant-droid.owned { filter: saturate(1.05); }
     .variant-droid:not(.owned) { opacity: .84; }
     .variant-droid .status { font-weight: 750; }
@@ -528,6 +527,9 @@
       .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .rarity-grid, .variant-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 900px) {
+      .list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
     @media (max-width: 430px) {
       header { padding: 27px 18px 40px; }
